@@ -1,0 +1,14 @@
+{
+  "name": "meterline",
+  "version": "0.1.0",
+  "description": "Pay-per-request AI and APIs over Fiber Network (CKB). HTTP 402 seller kit + pay-as-you-go app.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.mjs\"",
+    "nodes:status": "node infra/open-channel.mjs status"
+  }
+}

@@ -1,0 +1,13 @@
+name = "meterline"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/v1/*"]
+
+[vars]
+# Public origin of the Meterline server (Cloudflare tunnel). Updated by infra/publish.py.
+ORIGIN_URL = "https://hampshire-argument-sensitivity-opt.trycloudflare.com"

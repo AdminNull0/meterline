@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meterline - pay per answer over Fiber</title>
+  <meta name="description" content="Pay for AI per request, in fractions of a cent, over Fiber Network. No subscription, no card.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Primary">
+      <a class="brand" href="#ask" aria-label="Meterline home">
+        <img src="/logo.svg" alt="" width="28" height="28">
+        <span>Meterline</span>
+      </a>
+      <nav>
+        <a href="#ask" data-route="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Ask</a>
+        <a href="#receipts" data-route="receipts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Receipts</a>
+        <a href="#seller" data-route="seller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Seller</a>
+        <a href="#developers" data-route="developers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Developers</a>
+      </nav>
+      <section class="netcard" aria-live="polite" aria-label="Network status">
+        <p class="eyebrow">Fiber · CKB testnet</p>
+        <p class="netstate"><span class="dot" id="netDot"></span><span id="netText">Checking nodes…</span></p>
+        <dl>
+          <div><dt>Channel</dt><dd id="netChannel">-</dd></div>
+          <div><dt>Spendable</dt><dd id="netSpend">-</dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <div class="work">
+      <header class="topbar">
+        <p class="crumb"><span>Meterline</span><span aria-hidden="true">/</span><strong id="crumb">Ask</strong></p>
+        <button class="kbar" type="button" id="openPalette" aria-haspopup="dialog">Jump to… <kbd>Ctrl</kbd><kbd>K</kbd></button>
+        <button class="ghost" type="button" id="refresh">Refresh</button>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <!-- ASK -->
+        <section class="view" id="view-ask" aria-labelledby="h-ask">
+          <div class="hero">
+            <p class="eyebrow">[01] Pay per answer</p>
+            <h1 id="h-ask">Ask once, pay once. <span class="muted">Fractions of a cent over a Fiber channel, settled before the answer is written. No subscription, no card.</span></h1>
+          </div>
+
+          <div class="split">
+            <form class="panel composer" id="askForm" novalidate>
+              <div class="panel-head">
+                <h2>Your question</h2>
+                <div class="seg" role="radiogroup" aria-label="Answer tier">
+                  <label><input type="radio" name="tier" value="quick" checked><span>Quick</span></label>
+                  <label><input type="radio" name="tier" value="deep"><span>Deep</span></label>
+                </div>
+              </div>
+              <label class="sr" for="prompt">Question</label>
+              <textarea id="prompt" name="prompt" rows="6" maxlength="4000" placeholder="e.g. Draft a polite reminder for an unpaid invoice, in Spanish." required></textarea>
+              <div class="pricebar">
+                <div>
+                  <p class="eyebrow">Price for this request</p>
+                  <p class="price"><span id="priceCkb" class="num">-</span> <span class="unit">CKB</span> <span class="muted num" id="priceUsd"></span></p>
+                </div>
+                <div class="cardcmp" id="cardCmp" hidden>
+                  <p class="eyebrow">Same charge on a card</p>
+                  <p class="num"><span id="cardFee">-</span> <span class="muted">fee alone</span></p>
+                </div>
+                <button class="primary" type="submit" id="askBtn">Pay &amp; ask</button>
+              </div>
+              <p class="formerr" id="formErr" role="alert" hidden></p>
+            </form>
+
+            <aside class="panel side" aria-labelledby="h-meter">
+              <div class="panel-head"><h2 id="h-meter">Session meter</h2><span class="tag" id="sessionCount">0 paid</span></div>
+              <div class="odometer" id="odometer" aria-live="polite" aria-label="Spent this session"></div>
+              <p class="muted small">CKB spent from your Fiber channel this session.</p>
+              <div class="liq">
+                <div class="liq-row"><span>Your side</span><span class="num" id="liqLocal">-</span></div>
+                <div class="liq-bar" aria-hidden="true"><span id="liqFill"></span></div>
+                <div class="liq-row muted"><span>Merchant side</span><span class="num" id="liqRemote">-</span></div>
+              </div>
+              <p class="muted small">Opened once on-chain, then every answer is an off-chain Fiber payment. Funding tx: <a id="fundingLink" class="hash" href="#" target="_blank" rel="noopener noreferrer">-</a></p>
+            </aside>
+          </div>
+
+          <ol class="pipeline" id="pipeline" aria-label="Request pipeline">
+            <li data-step="invoice"><span class="idx">01</span><strong>Invoice</strong><span class="muted" data-t>Seller node issues a Fiber invoice (HTTP 402)</span></li>
+            <li data-step="pay"><span class="idx">02</span><strong>Pay</strong><span class="muted" data-t>Your node pays it over the channel</span></li>
+            <li data-step="verify"><span class="idx">03</span><strong>Verify</strong><span class="muted" data-t>Seller node confirms the invoice is Paid</span></li>
+            <li data-step="answer"><span class="idx">04</span><strong>Answer</strong><span class="muted" data-t>Only then the AI answer is generated</span></li>
+          </ol>
+
+          <article class="panel answer" id="answer" hidden aria-live="polite">
+            <div class="panel-head"><h2>Answer</h2><span class="tag ok" id="answerTag">Paid</span></div>
+            <div class="answer-body" id="answerBody"></div>
+            <dl class="kpis" id="answerKpis"></dl>
+            <details>
+              <summary>Fiber invoice and proof</summary>
+              <pre id="wire"></pre>
+              <button class="ghost" type="button" id="copyWire">Copy</button>
+            </details>
+          </article>
+        </section>
+
+        <!-- RECEIPTS -->
+        <section class="view" id="view-receipts" aria-labelledby="h-rec" hidden>
+          <div class="hero"><p class="eyebrow">[02] Ledger</p><h1 id="h-rec">Every answer has a receipt. <span class="muted">Payment hash, amount, fee and settle time. Prompts and answers are not stored.</span></h1></div>
+          <div class="panel">
+            <div class="tablewrap">
+              <table>
+                <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Payment hash</th><th scope="col" class="r">Amount CKB</th><th scope="col" class="r">Fee</th><th scope="col" class="r">Settle ms</th><th scope="col" class="r">AI ms</th><th scope="col">Model</th></tr></thead>
+                <tbody id="receiptRows"><tr><td colspan="7" class="muted">Loading receipts…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SELLER -->
+        <section class="view" id="view-seller" aria-labelledby="h-sel" hidden>
+          <div class="hero"><p class="eyebrow">[03] Seller view</p><h1 id="h-sel">Revenue per request, not per month. <span class="muted">Charges this small are impossible on cards: the fixed fee alone is larger than the price.</span></h1></div>
+          <dl class="strip" id="sellerKpis"></dl>
+          <div class="split">
+            <div class="panel">
+              <div class="panel-head"><h2>Price vs card fee, per request</h2></div>
+              <div id="feeChart" class="feechart"></div>
+              <p class="muted small" id="feeNote"></p>
+            </div>
+            <div class="panel side">
+              <div class="panel-head"><h2>Seller node</h2></div>
+              <dl class="facts" id="sellerNode"></dl>
+            </div>
+          </div>
+        </section>
+
+        <!-- DEVELOPERS -->
+        <section class="view" id="view-developers" aria-labelledby="h-dev" hidden>
+          <div class="hero"><p class="eyebrow">[04] Seller kit</p><h1 id="h-dev">Put a price on any endpoint. <span class="muted">One wrapper turns a handler into a pay-per-call API that settles on Fiber.</span></h1></div>
+          <div class="split">
+            <div class="panel">
+              <div class="panel-head"><h2>Wrap a handler</h2><button class="ghost" type="button" data-copy="codeKit">Copy</button></div>
+              <pre id="codeKit">import { meterline402 } from './sdk/meterline-402.mjs'
+
+const paid = meterline402({
+  fiber,                       // your FNN node (new_invoice / get_invoice)
+  store,                       // invoices table (consumed once)
+  resource: 'POST /v1/translate',
+  price: (body) => 3_000_000n, // 0.03 CKB per call
+})
+
+// inside your HTTP route:
+const out = await paid.handle(req.headers, body, async (b) => ({ text: await translate(b) }))
+res.writeHead(out.status, out.headers).end(JSON.stringify(out.json))</pre>
+            </div>
+            <div class="panel side">
+              <div class="panel-head"><h2>Protocol</h2><button class="ghost" type="button" data-copy="codeCurl">Copy</button></div>
+              <pre id="codeCurl"># 1. ask: 402 + Fiber invoice
+curl -X POST $HOST/v1/answer -H 'content-type: application/json' \
+  -d '{"prompt":"hi"}'
+# 2. pay the invoice from any Fiber node
+fnn-cli payment send_payment --invoice fibt1...
+# 3. retry with the proof
+curl -X POST $HOST/v1/answer -H 'content-type: application/json' \
+  -H 'authorization: Fiber 0x&lt;payment_hash&gt;' -d '{"prompt":"hi"}'</pre>
+            </div>
+          </div>
+          <ol class="pipeline static">
+            <li><span class="idx">01</span><strong>Bound to the request</strong><span class="muted">The invoice is tied to a hash of the exact body, so a cheap payment cannot unlock an expensive call.</span></li>
+            <li><span class="idx">02</span><strong>Checked on the node</strong><span class="muted">The kit asks your own Fiber node if the invoice is Paid. No client flag is trusted.</span></li>
+            <li><span class="idx">03</span><strong>Used once</strong><span class="muted">Each payment hash is consumed atomically; replays get HTTP 409.</span></li>
+          </ol>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="palette" aria-label="Command palette">
+    <input id="paletteInput" type="text" placeholder="Go to…" aria-label="Filter commands" aria-controls="paletteList" autocomplete="off">
+    <ul id="paletteList" role="listbox"></ul>
+  </dialog>
+</body>
+</html>

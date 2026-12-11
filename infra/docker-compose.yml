@@ -1,0 +1,39 @@
+# Two Fiber Network nodes (FNN 0.10.1) on CKB testnet.
+# RPC is published on 127.0.0.1 only (never on a public interface).
+# Start with `python infra/nodes.py up` so the key password is injected from the vault.
+name: meterline
+services:
+  merchant:
+    image: nervos/fiber:0.10.1
+    container_name: meterline-merchant
+    restart: unless-stopped
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${FIBER_SECRET_KEY_PASSWORD:?run via infra/nodes.py}
+      RUST_LOG: info
+    volumes:
+      - ./data/merchant:/fiber
+    ports:
+      - "127.0.0.1:8227:8227"
+      - "8228:8228"
+    networks:
+      fiber:
+        ipv4_address: 172.28.0.10
+  payer:
+    image: nervos/fiber:0.10.1
+    container_name: meterline-payer
+    restart: unless-stopped
+    environment:
+      FIBER_SECRET_KEY_PASSWORD: ${FIBER_SECRET_KEY_PASSWORD:?run via infra/nodes.py}
+      RUST_LOG: info
+    volumes:
+      - ./data/payer:/fiber
+    ports:
+      - "127.0.0.1:8237:8227"
+    networks:
+      fiber:
+        ipv4_address: 172.28.0.11
+networks:
+  fiber:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

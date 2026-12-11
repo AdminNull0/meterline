@@ -1,0 +1,11 @@
+node_modules/
+infra/data/
+data/
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+.wrangler/
+dist/
+*.log

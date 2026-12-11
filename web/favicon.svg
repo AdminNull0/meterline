@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="t">
+  <title id="t">Meterline</title>
+  <style>
+    .bg { fill: #16130f; }
+    .m { stroke: #f0a43a; }
+    @media (prefers-color-scheme: light) { .bg { fill: #f4efe6; } .m { stroke: #a85d00; } }
+  </style>
+  <rect class="bg" width="32" height="32" rx="4"/>
+  <path class="m" d="M6 23V11l5 6 5-6 5 6 5-6v12" fill="none" stroke-width="3" stroke-linecap="square"/>
+</svg>
