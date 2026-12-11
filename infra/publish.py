@@ -49,6 +49,8 @@ def tunnel():
 
 
 def current_origin():
+    if os.environ.get("ORIGIN_URL", "").startswith("https://"):
+        return os.environ["ORIGIN_URL"]  # e.g. the tunnel running on the OCI VM
     m = re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", open(TUNNEL_LOG, encoding="utf-8", errors="ignore").read())
     if not m:
         raise SystemExit("no tunnel URL; run `tunnel` first")

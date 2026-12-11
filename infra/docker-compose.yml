@@ -14,7 +14,6 @@ services:
       - ./data/merchant:/fiber
     ports:
       - "127.0.0.1:8227:8227"
-      - "8228:8228"
     networks:
       fiber:
         ipv4_address: 172.28.0.10
