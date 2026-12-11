@@ -69,7 +69,7 @@
   .rail { position: sticky; inset-block-start: 0; block-size: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 18px 14px; border-inline-end: 1px solid var(--border); background: var(--surface-panel); }
   .work { min-inline-size: 0; background-image: repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 25%); }
   .topbar { position: sticky; inset-block-start: 0; z-index: 5; display: flex; align-items: center; gap: 12px; block-size: var(--topbar-h); padding-inline: 28px; border-block-end: 1px solid var(--border); background: var(--surface-canvas); }
-  main { padding: 28px; max-inline-size: 1180px; }
+  main { padding: 28px; max-inline-size: 1240px; margin-inline: auto; }
   main:focus { outline: none; }
   main:focus-visible { outline: 2px solid var(--accent); }
   .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
@@ -137,18 +137,19 @@
   .cardcmp p { margin: 0; }
   .formerr { margin: 12px 0 0; color: var(--bad); font-size: 13px; }
 
-  .odometer { display: flex; gap: 3px; margin-block: 4px 8px; font: 600 34px/1 var(--font-mono); }
-  .odometer .cell { position: relative; inline-size: 0.72em; block-size: 1.2em; overflow: hidden; border-radius: var(--radius-s); background: var(--surface-recessed); box-shadow: inset 0 0 0 1px var(--border); }
+  .odometer { display: flex; align-items: flex-end; gap: 4px; margin-block: 4px 8px; font: 600 34px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .odometer .cell { display: grid; place-items: center; inline-size: 0.95em; block-size: 1.35em; overflow: hidden; border-radius: var(--radius-s); background: var(--surface-recessed); box-shadow: inset 0 0 0 1px var(--border); }
   .odometer .cell.frac { color: var(--accent); }
-  .odometer .sep { align-self: end; color: var(--text-muted); }
-  .odometer .strip { position: absolute; inset-inline: 0; inset-block-start: 0; display: flex; flex-direction: column; align-items: center; transition: transform 700ms cubic-bezier(.2,.8,.2,1); }
-  .odometer .strip span { block-size: 1.2em; line-height: 1.2em; }
+  .odometer .cell span { display: block; }
+  .odometer .cell span.roll { animation: roll 520ms cubic-bezier(.2,.8,.2,1); }
+  .odometer .sep { color: var(--text-muted); padding-block-end: 4px; }
+  @keyframes roll { from { transform: translateY(70%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .odometer .cell span.roll { animation: none; } }
   @media (max-width: 920px) {
     .rail nav { flex-direction: row; flex-wrap: wrap; }
     .rail nav a { border-inline-start: 0; border-block-end: 2px solid transparent; }
     .rail nav a[aria-current="page"] { border-block-end-color: var(--accent); }
   }
-  @media (prefers-reduced-motion: reduce) { .odometer .strip { transition: none; } }
 
   .liq { margin-block: 14px; display: grid; gap: 6px; font-size: 13px; }
   .liq-row { display: flex; justify-content: space-between; }

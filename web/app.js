@@ -71,22 +71,22 @@ function renderOdometer(shannons) {
   host.setAttribute('aria-label', `Spent this session: ${text} CKB`)
   if (host.childElementCount !== text.length) {
     host.textContent = ''
+    let afterDot = false
     for (const ch of text) {
-      if (ch === '.') { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '.'; host.append(s); continue }
-      const cell = document.createElement('span'); cell.className = 'cell'
-      const strip = document.createElement('span'); strip.className = 'strip'
-      for (let d = 0; d <= 9; d++) { const n = document.createElement('span'); n.textContent = String(d); strip.append(n) }
-      cell.append(strip); host.append(cell)
+      if (ch === '.') { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '.'; host.append(s); afterDot = true; continue }
+      const cell = document.createElement('span'); cell.className = 'cell' + (afterDot ? ' frac' : '')
+      const d = document.createElement('span'); d.textContent = ch; cell.append(d); host.append(cell)
     }
+    return
   }
-  let i = 0
-  let afterDot = false
-  for (const el of host.children) {
-    const ch = text[i++]
-    if (ch === '.') { afterDot = true; continue }
-    el.classList.toggle('frac', afterDot)
-    el.firstChild.style.transform = `translateY(${-Number(ch) * 10}%)`
-  }
+  ;[...host.children].forEach((el, i) => {
+    if (text[i] === '.') return
+    const d = el.firstChild
+    if (d.textContent !== text[i]) {
+      const n = document.createElement('span'); n.textContent = text[i]; n.className = 'roll'
+      el.replaceChildren(n)
+    }
+  })
 }
 
 // ------------------------------------------------------------------ quote
